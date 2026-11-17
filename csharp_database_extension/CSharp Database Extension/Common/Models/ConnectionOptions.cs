@@ -1,4 +1,6 @@
-﻿namespace CSharp_Database_Extension.Common.Models;
+﻿using CSharp_Database_Extension.Common.Enums;
+
+namespace CSharp_Database_Extension.Common.Models;
 
 /// <summary>
 ///     Represents a database server connection options.
@@ -48,17 +50,48 @@ public record ConnectionOptions {
     /// <summary>
     ///    Database connection formatted string.
     /// </summary>
-    public string ConnectionString {
-        get {
-            string connectionString = $"Server={Host};Database={Name};";
+    /// <param name="provider">
+    ///     Provider supported connection string.
+    /// </param>
+    public string GetConnectionString(DatabaseProviders provider) {
 
-            if (IntegratedSecurity) {
-                connectionString += $"Integrated Security={IntegratedSecurity};";
-            } else {
-                connectionString += $"User={User};Password={Password};";
-            }
+        switch (provider) {
+            case DatabaseProviders.SQLServer:
+                string connString = $"Server={Host};Database={Name};";
 
-            return connectionString + $"Encrypt={Encrypt};TrustServerCertificate={Trust};MultipleActiveResultSets={MARS};";
+                if (IntegratedSecurity) {
+                    connString += $"Integrated Security={IntegratedSecurity};";
+                } else {
+                    connString += $"User={User};Password={Password};";
+                }
+
+                return connString + $"Encrypt={Encrypt};TrustServerCertificate={Trust};MultipleActiveResultSets={MARS};";
+            case DatabaseProviders.PostgreSQL:
+                string host = Host;
+                string port = "";
+                
+                // Host value contains port
+                if(host.Contains(':') || host.Contains(',')) {
+                    string[] hostSegments = host.Split(',', ':');
+
+                    host = hostSegments[0];
+                    port = hostSegments[1];
+                }
+
+                string psqConnString = $"Host={host};";
+                if(!string.IsNullOrWhiteSpace(port)) {
+                    psqConnString += $"Port={port}";
+                }
+                psqConnString += $"Database={Name};";
+                if(!string.IsNullOrWhiteSpace(User))
+                    throw new ArgumentException(nameof(User));
+                if(!string.IsNullOrWhiteSpace(Password))
+                    throw new ArgumentException(nameof(Password));
+
+                psqConnString += $"Username={User};Password={Password};SSL Mode={(Trust == true ? "Require" : "Disable")}";
+                return psqConnString;
         }
+
+        throw new ArgumentOutOfRangeException(nameof(provider));
     }
 }
