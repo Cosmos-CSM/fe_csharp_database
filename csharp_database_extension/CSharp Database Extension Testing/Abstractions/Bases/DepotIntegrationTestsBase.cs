@@ -4,6 +4,7 @@ using System.Reflection;
 using CSharp_Database_Extension;
 using CSharp_Database_Extension.Common.Errors;
 using CSharp_Database_Extension.Common.Models;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Models;
 using CSharp_Database_Extension.Depots.ViewFilters;
@@ -32,7 +33,7 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     : TestingDataHandlerBase
     where TEntity : class, IEntity, new()
     where TDepot : IDepot<TEntity>
-    where TDatabase : DatabaseBase<TDatabase>, new() {
+    where TDatabase : DatabaseBase<TDatabase> {
 
     /// <summary>
     ///     <see cref="IDepot{TEntity}"/> instance to test.
@@ -52,31 +53,37 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     /// <summary>
     ///     Generates a new behavior base for <see cref="DepotIntegrationTestsBase{TMigrationSet, TMigrationDepot, TMigrationDatabases}"/>.
     /// </summary>
+    /// <param name="entityUtils">
+    ///     Entity utils dependency.
+    /// </param>
     /// <param name="factories">
     ///     Database factories for relations sampleEntity at external databases needed for <typeparamref name="TEntity"/>.
     /// </param>
     /// <param name="database">
     ///     Main Entity <typeparamref name="TEntity"/> database handler instance. If isn't given will use a default built instance.
     /// </param>
-    public DepotIntegrationTestsBase(DatabaseFactory? database = null, params DatabaseFactory[] factories)
+    public DepotIntegrationTestsBase(IEntityUtils entityUtils, DatabaseFactory? database = null, params DatabaseFactory[] factories)
         : base(
+            entityUtils,
     [
         ..factories,
-        () => database?.Invoke()
+            () => database?.Invoke()
             ?? (TDatabase)Activator.CreateInstance(
                 typeof(TDatabase),
                 new DatabaseOptions<TDatabase> {
-                    ForTesting = true,
+                    Signature = "",
+                    IsTesting = true,
                 }
             )!,
-    ]
+        ]
 ) {
 
         _database = (TDatabase)database?.Invoke()!
                     ?? (TDatabase)Activator.CreateInstance(
                         typeof(TDatabase),
                         new DatabaseOptions<TDatabase> {
-                            ForTesting = true,
+                            Signature = "",
+                            IsTesting = true,
                         }
                     )!;
         _depot = (TDepot)Activator.CreateInstance(typeof(TDepot), _database, null)!;
@@ -200,7 +207,7 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
         for (int i = 0; i < Count; i++) {
             samples.Add(await TestingStoreManager.RunEntityFactory(EntityFactory));
         }
-        return samples.ToArray();
+        return [.. samples];
     }
 
     #endregion
@@ -541,7 +548,7 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
         await _depot.Delete(entity.Id);
         await CommitSampleEntities(Array.Empty<IEntity>());
 
-        List<TEntity> searchedEntity = await Get(new[] { entity });
+        List<TEntity> searchedEntity = await Get([entity]);
         Assert.Empty(searchedEntity);
     }
 

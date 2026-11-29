@@ -27,7 +27,7 @@ public class DatabaseUtilsTests {
         Mock<EntityProxy> entityProxyMock = new();
 
         //Acting
-        EntityProxy output = await DatabaseUtils.SanitizeEntity(databaseProxyMock.Object, entityProxyMock.Object);
+        EntityProxy output = await new EntityUtils(new DatabaseUtils()).Sanitize(databaseProxyMock.Object, entityProxyMock.Object);
 
         //Asserting
         Assert.NotNull(output);

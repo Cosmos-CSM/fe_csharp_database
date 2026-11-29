@@ -1,5 +1,5 @@
 ﻿using CSharp_Database_Extension;
-using CSharp_Database_Extension.Common.Utils;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
 using CSharp_Database_Extension_Testing.Abstractions.Bases;
 using CSharp_Database_Extension_Testing.Disposing;
@@ -19,6 +19,11 @@ public class TestingStoreManager
     : IDisposable {
 
     /// <summary>
+    ///     Entity utils dependency.
+    /// </summary>
+    readonly IEntityUtils _entityUtils;
+
+    /// <summary>
     ///     Testing data disposer.
     /// </summary>
     readonly ITestingDisposer _disposer;
@@ -31,13 +36,18 @@ public class TestingStoreManager
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
+    /// <param name="entityUtils">
+    ///     Entity utils dependency.
+    /// </param>
     /// <param name="disposer">
     ///     Testing data disposition manager.
     /// </param>
     /// <param name="dbFactories">
     ///     Storing manager context factories..
     /// </param>
-    public TestingStoreManager(ITestingDisposer? disposer, params DatabaseFactory[] dbFactories) {
+    public TestingStoreManager(IEntityUtils entityUtils, ITestingDisposer? disposer, params DatabaseFactory[] dbFactories) {
+        _entityUtils = entityUtils;
+
         foreach (DatabaseFactory factory in dbFactories) {
             using DbContext dbContext = factory();
             Type dbType = dbContext.GetType();
@@ -71,7 +81,7 @@ public class TestingStoreManager
 
         DbContext db = GetDatabase(entity.Database);
 
-        entity = await DatabaseUtils.SanitizeEntity(db, entity);
+        entity = await _entityUtils.Sanitize(db, entity);
         db.Set<TEntity2>().Add(entity);
         db.SaveChanges();
 
@@ -100,7 +110,7 @@ public class TestingStoreManager
 
         foreach (TEntity2 entity in entities) {
             refs.Add(
-                    await DatabaseUtils.SanitizeEntity(db, entity)
+                    await _entityUtils.Sanitize(db, entity)
                 );
         }
 
@@ -157,7 +167,7 @@ public class TestingStoreManager
         for (int i = 0; i < quantity; i++) {
 
             TEntity2 entity = await RunEntityFactory(entityFactory);
-            entity = await DatabaseUtils.SanitizeEntity(database, entity);
+            entity = await _entityUtils.Sanitize(database, entity);
             entities.Add(entity);
         }
 

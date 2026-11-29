@@ -1,5 +1,6 @@
 ﻿using CSharp_Database_Extension;
 using CSharp_Database_Extension.Common.Models;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
 using DatabaseProxy.Entities;
 
@@ -14,17 +15,8 @@ public class DatabaseProxy
     : DatabaseBase<DatabaseProxy> {
 
     /// <inheritdoc/>
-    public override string Signature { get; protected set; } = "CSMDQ";
-
-    /// <inheritdoc/>
-    public DatabaseProxy()
-        : base() {
-
-    }
-
-    /// <inheritdoc/>
-    public DatabaseProxy(DatabaseOptions<DatabaseProxy> options)
-        : base(options) {
+    public DatabaseProxy(DatabaseOptions<DatabaseProxy> options, IDatabaseUtils databaseUtils)
+        : base(options, databaseUtils) {
     }
 
     /// <summary>

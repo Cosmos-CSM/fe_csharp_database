@@ -5,7 +5,7 @@ namespace CSharp_Database_Extension.Common.Models;
 /// <summary>
 ///     Represents a database server connection options.
 /// </summary>
-public record ConnectionOptions {
+public record DatabaseConnection {
 
     /// <summary>
     ///     Server host address.
@@ -66,12 +66,12 @@ public record ConnectionOptions {
                 }
 
                 return connString + $"Encrypt={Encrypt};TrustServerCertificate={Trust};MultipleActiveResultSets={MARS};";
-            case DatabaseProviders.PostgreSQL:
+            case DatabaseProviders.PostgresSQL:
                 string host = Host;
                 string port = "";
-                
+
                 // Host value contains port
-                if(host.Contains(':') || host.Contains(',')) {
+                if (host.Contains(':') || host.Contains(',')) {
                     string[] hostSegments = host.Split(',', ':');
 
                     host = hostSegments[0];
@@ -79,13 +79,13 @@ public record ConnectionOptions {
                 }
 
                 string psqConnString = $"Host={host};";
-                if(!string.IsNullOrWhiteSpace(port)) {
-                    psqConnString += $"Port={port}";
+                if (!string.IsNullOrWhiteSpace(port)) {
+                    psqConnString += $"Port={port};";
                 }
                 psqConnString += $"Database={Name};";
-                if(!string.IsNullOrWhiteSpace(User))
+                if (string.IsNullOrWhiteSpace(User))
                     throw new ArgumentException(nameof(User));
-                if(!string.IsNullOrWhiteSpace(Password))
+                if (string.IsNullOrWhiteSpace(Password))
                     throw new ArgumentException(nameof(Password));
 
                 psqConnString += $"Username={User};Password={Password};SSL Mode={(Trust == true ? "Require" : "Disable")}";

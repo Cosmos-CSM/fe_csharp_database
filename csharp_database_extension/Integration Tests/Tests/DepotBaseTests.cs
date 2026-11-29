@@ -1,12 +1,16 @@
-﻿using CSharp_Database_Extension.Depots.Models;
+﻿using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
+using CSharp_Database_Extension.Depots.Models;
 using CSharp_Database_Extension.Depots.Models.Structs;
 
 using CSharp_Database_Extension_Testing.Abstractions.Bases;
+using CSharp_Database_Extension_Testing.Disposing.Abstractions.Bases;
 
 using DatabaseProxy;
 using DatabaseProxy.Entities;
 
 using Microsoft.EntityFrameworkCore;
+
+using Xunit;
 
 namespace Integration_Tests.Tests;
 
@@ -15,6 +19,8 @@ namespace Integration_Tests.Tests;
 /// </summary>
 public class DepotBaseTests
     : DepotIntegrationTestsBase<EntityProxy, DepotProxy, DatabaseProxy.DatabaseProxy> {
+    public DepotBaseTests(IEntityUtils entityUtils, DatabaseFactory? database = null, params DatabaseFactory[] factories) : base(entityUtils, database, factories) {
+    }
 
     protected override async Task<EntityProxy> EntityFactory(string Entropy) {
         return new EntityProxy {

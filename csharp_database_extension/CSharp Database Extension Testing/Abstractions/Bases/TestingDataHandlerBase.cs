@@ -1,4 +1,5 @@
 ﻿using CSharp_Database_Extension;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
 using CSharp_Database_Extension_Testing.Disposing;
 using CSharp_Database_Extension_Testing.Disposing.Abstractions.Bases;
@@ -30,6 +31,7 @@ public delegate Task<TEntity> EntityFactory<TEntity>(string Entropy)
 public class TestingDataHandlerBase
     : IDisposable {
 
+
     /// <summary>
     ///     Testing data disposition manager, used to store to-remove entries after tests finished.
     /// </summary>
@@ -43,12 +45,16 @@ public class TestingDataHandlerBase
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
+    /// <param name="entityUtils">
+    ///     Entity utils dependency.
+    /// </param>
     /// <param name="dbFactories">
     ///     Collection of databases factories available for the handler to operate data.
     /// </param>
-    public TestingDataHandlerBase(params DatabaseFactory[] dbFactories) {
+    public TestingDataHandlerBase(IEntityUtils entityUtils, params DatabaseFactory[] dbFactories) {
+
         _disposer = new TestingDisposer(dbFactories);
-        _storeManager = new TestingStoreManager(_disposer, dbFactories);
+        _storeManager = new TestingStoreManager(entityUtils, _disposer, dbFactories);
     }
 
     /// <inheritdoc/>
