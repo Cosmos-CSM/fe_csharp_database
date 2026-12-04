@@ -43,8 +43,7 @@ namespace DatabaseProxy.SQLServer.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime>("Timestamp")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(7)")
                         .HasDefaultValueSql("GETUTCDATE()");
 
@@ -75,8 +74,7 @@ namespace DatabaseProxy.SQLServer.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime>("Timestamp")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(7)")
                         .HasDefaultValueSql("GETUTCDATE()");
 
@@ -109,8 +107,7 @@ namespace DatabaseProxy.SQLServer.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.Property<DateTime>("Timestamp")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(7)")
                         .HasDefaultValueSql("GETUTCDATE()");
 

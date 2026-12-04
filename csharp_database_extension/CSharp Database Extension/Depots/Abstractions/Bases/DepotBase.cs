@@ -14,6 +14,7 @@ using CSharp_Extension.Common.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.IdentityModel.Tokens;
 

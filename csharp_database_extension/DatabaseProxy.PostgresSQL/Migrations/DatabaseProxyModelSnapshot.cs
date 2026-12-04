@@ -43,8 +43,7 @@ namespace DatabaseProxy.PostgresSQL.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.Property<DateTime>("Timestamp")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
@@ -75,8 +74,7 @@ namespace DatabaseProxy.PostgresSQL.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.Property<DateTime>("Timestamp")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
@@ -109,8 +107,7 @@ namespace DatabaseProxy.PostgresSQL.Migrations
                         .HasColumnType("character varying(200)");
 
                     b.Property<DateTime>("Timestamp")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 

@@ -23,7 +23,7 @@ public interface IDatabaseUtils {
     /// <returns>
     ///     <see cref="DbSet{TEntity}"/> queryable object.
     /// </returns>
-    DbSet<IEntity> GetDbSet(DbContext dbContext, Type entityType);
+    IQueryable<IEntity> GetDbSet(DbContext dbContext, Type entityType);
 
     /// <summary>
     ///     Gets database connection options from context file based <see cref="IDatabaseMetadata.Signature"/>. Based on whether 

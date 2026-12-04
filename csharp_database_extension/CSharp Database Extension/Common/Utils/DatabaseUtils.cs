@@ -122,7 +122,7 @@ public class DatabaseUtils
     }
 
     /// <inheritdoc/>
-    public DbSet<IEntity> GetDbSet(DbContext database, Type entityType) {
+    public IQueryable<IEntity> GetDbSet(DbContext database, Type entityType) {
         object objectDbSet = typeof(DbContext)
             .GetMethods()
             .FirstOrDefault(
@@ -132,6 +132,6 @@ public class DatabaseUtils
             .Invoke(database, null)
             ?? throw new($"DbContext({database.GetType().Name}) doesn´t have the neccesary DbSet({entityType.Name}) method", null); // TODO: Please revisit this, a ticket got opened for CSharp.Extension, see: https://github.com/Cosmos-CSM/fe_csharp/issues/24
 
-        return (DbSet<IEntity>)objectDbSet;
+        return (IQueryable<IEntity>)objectDbSet;
     }
 }

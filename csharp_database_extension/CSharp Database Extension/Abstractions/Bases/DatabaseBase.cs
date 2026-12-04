@@ -143,6 +143,34 @@ public abstract partial class DatabaseBase<TDatabase>
         string connectionString = DatabaseOptions.ConnectionOptions!.GetConnectionString(DatabaseOptions.Provider);
         Assembly? migrationsAsm = DatabaseOptions.Migrations;
 
+        if (DatabaseOptions.IsTesting) {
+            optionsBuilder
+                .EnableSensitiveDataLogging()
+                .LogTo(
+                    (string query) => {
+                        if(!query.Contains("20101"))
+                            return;
+
+                        string logDir = Path.Combine(
+                                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                                DatabaseOptions.Signature
+                            );
+                        Directory.CreateDirectory(logDir);
+                        string logFilePath = Path.Combine(
+                                logDir,
+                                $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss.fff}.log"
+                            );
+
+                        using FileStream fileStream = new(logFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
+                        using StreamWriter writerStream = new(fileStream);
+
+                        writerStream.WriteLine(
+                                $"{query}"
+                            );
+                    }
+                );
+        }
+
         switch (DatabaseOptions.Provider) {
             case DatabaseProviders.SQLServer:
                 optionsBuilder.UseSqlServer(

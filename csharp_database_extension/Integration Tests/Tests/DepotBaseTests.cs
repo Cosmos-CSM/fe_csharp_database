@@ -1,9 +1,12 @@
-﻿using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
+﻿using CSharp_Database_Extension.Common.Enums;
+using CSharp_Database_Extension.Common.Utils;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Models;
 using CSharp_Database_Extension.Depots.Models.Structs;
 
+using CSharp_Database_Extension_Testing;
 using CSharp_Database_Extension_Testing.Abstractions.Bases;
-using CSharp_Database_Extension_Testing.Disposing.Abstractions.Bases;
+using CSharp_Database_Extension_Testing.Models;
 
 using DatabaseProxy;
 using DatabaseProxy.Entities;
@@ -19,90 +22,119 @@ namespace Integration_Tests.Tests;
 /// </summary>
 public class DepotBaseTests
     : DepotIntegrationTestsBase<EntityProxy, DepotProxy, DatabaseProxy.DatabaseProxy> {
-    public DepotBaseTests(IEntityUtils entityUtils, DatabaseFactory? database = null, params DatabaseFactory[] factories) : base(entityUtils, database, factories) {
+
+    static readonly new IDatabaseUtils _dbUtils = new DatabaseUtils();
+
+    static readonly new IEntityUtils _entityUtils = new EntityUtils(_dbUtils);
+
+    public DepotBaseTests()
+        : base(_dbUtils, _entityUtils) {
     }
 
-    protected override async Task<EntityProxy> EntityFactory(string Entropy) {
+    protected override DatabaseTestingMetadata[] ComposeMetadata() {
+        return [
+                new DatabaseTestingMetadata {
+                        Siganture = "Proxy.PGQL",
+                        Provider = DatabaseProviders.PostgresSQL,
+                    },
+                new DatabaseTestingMetadata {
+                        Siganture = "Proxy.SQLS",
+                        Provider = DatabaseProviders.SQLServer,
+                    }
+            ];
+    }
+
+    protected override async Task<EntityProxy> EntityFactory(string entropy) {
+        EntityDependencyProxy dependencyDraft = BaseDraftUtils.Entity(
+                new EntityDependencyProxy {
+                    Description = "Testing purposes entity"
+                }
+            );
+
         return new EntityProxy {
-            EntityDependencyProxy = await _storeManager.Store(
-                    new EntityDependencyProxy()
-                )
+            Name = entropy,
+            Description = "Test purpose EntityProxy",
+            EntityDependencyProxy = await SafeStoreManager.Store(dependencyDraft)
         };
     }
 
-    /// <summary>
-    ///     Method: <see cref="DepotBase{TDatabase, TEntity}.Update(QueryInput{TEntity, UpdateInput{TEntity}})"/> 
-    ///     Expectation: Success updating.
-    /// </summary>
+    /// <inheritdoc/>
+    /// <expectations>
+    ///     - The update method should successfully update the entity and its relations in the database.
+    /// </expectations>
     public override async Task Update_Single_Success() {
-        //Expectation
-        EntityProxy testEntity = await Store(
-               new EntityProxy {
-
-               }
-           );
-
-        EntityDependencyProxy dependency = await Store(
-                new EntityDependencyProxy()
-            );
-
-        EntityDependantProxy dependant = await Store(
-                new EntityDependantProxy()
-            );
-
-        await Store(
-                new EntityDependantProxy {
-                    EntityProxy = testEntity
-                }
-            );
-
-        testEntity.EntityDependencyProxy = dependency;
-
-        UpdateOutput<EntityProxy> updateOutput = await _depot.Update(
-                new QueryInput<EntityProxy, UpdateInput<EntityProxy>> {
-                    Parameters = new UpdateInput<EntityProxy> {
-                        Entity = testEntity,
-                        Relations = new Dictionary<string, IDictionary<string, RelationUpdate[]>> {
-                            {
-                                nameof(EntityProxy.EntityDependantProxies),
-                                new Dictionary<string, RelationUpdate[]> {
-                                    {
-                                        string.Empty,
-                                        new RelationUpdate[] {
-                                            new() {
-                                                Entity = dependant,
-                                                Action = RelationUpdateAction.ADD
-                                            }
-                                        }
+        await TestOver(
+                async (depot, _, __, ___) => {
+                    //Setup 
+                    EntityProxy testEntity = await Sampling(true);
+                    EntityDependencyProxy dependency = await Sampling(
+                            async (entropy) => BaseDraftUtils.Entity(
+                                    new EntityDependencyProxy()
+                                )
+                        );
+                    EntityDependantProxy dependant = await Sampling(
+                            async (entropy) => BaseDraftUtils.Entity(
+                                    new EntityDependantProxy {
                                     }
+                                )
+                        );
+                    await Sampling(
+                            async (entropy) => BaseDraftUtils.Entity(
+                                    new EntityDependantProxy {
+                                        EntityProxy = testEntity
+                                    }
+                                )
+                        );
+
+                    //Act
+                    testEntity.EntityDependencyProxy = dependency;
+                    UpdateOutput<EntityProxy> updateOutput = await depot.Update(
+                            new QueryInput<EntityProxy, UpdateInput<EntityProxy>> {
+                                Parameters = new UpdateInput<EntityProxy> {
+                                    Entity = testEntity,
+                                    Relations = new Dictionary<string, IDictionary<string, RelationUpdate[]>> {
+                                        {
+                                            nameof(EntityProxy.EntityDependantProxies),
+                                            new Dictionary<string, RelationUpdate[]> {
+                                                {
+                                                    string.Empty,
+                                                    new RelationUpdate[] {
+                                                        new() {
+                                                            Entity = dependant,
+                                                            Action = RelationUpdateAction.ADD
+                                                        }
+                                                    }
+                                                }
+                                            }
+
+                                        },
+                                    },
+                                },
+                                PostProcessor = (query) => {
+                                    return query.Include(i => i.EntityDependantProxies);
                                 }
+                            }
+                        );
 
-                            },
-                        },
-                    },
-                    PostProcessor = (query) => {
-                        return query.Include(i => i.EntityDependantProxies);
-                    }
+                    //Assert
+                    EntityProxy? ogEntity = updateOutput.Original;
+                    EntityProxy updatedEntity = updateOutput.Updated;
+
+
+                    Assert.NotNull(ogEntity);
+                    Assert.Single(ogEntity.EntityDependantProxies);
+
+                    Assert.NotEmpty(updatedEntity.EntityDependantProxies);
+
+                    Assert.Contains(
+                            updatedEntity.EntityDependantProxies,
+                            (dependantEntry) => dependantEntry.Id == dependant.Id
+                        );
+                    Assert.Equal(
+                            dependency.Id,
+                            updatedEntity.EntityDependencyProxy.Id
+                        );
                 }
-            );
-
-        EntityProxy? ogEntity = updateOutput.Original;
-        EntityProxy updatedEntity = updateOutput.Updated;
-
-
-        Assert.NotNull(ogEntity);
-        Assert.Single(ogEntity.EntityDependantProxies);
-
-        Assert.NotEmpty(updatedEntity.EntityDependantProxies);
-
-        Assert.Contains(
-                updatedEntity.EntityDependantProxies,
-                (dependantEntry) => dependantEntry.Id == dependant.Id
-            );
-        Assert.Equal(
-                dependency.Id,
-                updatedEntity.EntityDependencyProxy.Id
             );
     }
-
 }

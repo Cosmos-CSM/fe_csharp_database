@@ -23,4 +23,12 @@ public record DatabaseTestingMetadata {
     ///     Custom migrations assembly.
     /// </summary>
     public Assembly? Migrations { get; init; }
+
+    /// <summary>
+    ///     Crossed referenced databases that main database entities needs for relational purposes.
+    /// </summary>
+    /// <remarks>
+    ///     This is mandatory when there're crossed database references, since we need the database activation reference to dispose created data during testing.
+    /// </remarks>
+    public DatabaseTestingMetadata[] CrossedDatabases { get; init; } = [];
 }

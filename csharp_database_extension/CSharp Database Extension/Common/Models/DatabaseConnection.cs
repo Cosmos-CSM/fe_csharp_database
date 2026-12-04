@@ -88,7 +88,8 @@ public record DatabaseConnection {
                 if (string.IsNullOrWhiteSpace(Password))
                     throw new ArgumentException(nameof(Password));
 
-                psqConnString += $"Username={User};Password={Password};SSL Mode={(Trust == true ? "Require" : "Disable")}";
+                psqConnString += $"Username={User};Password={Password};SSL Mode={(Trust == true ? "Require" : "Disable")};Include Error Detail=true;";
+
                 return psqConnString;
         }
 
