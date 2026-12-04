@@ -2,21 +2,16 @@
 
 #nullable disable
 
-namespace DatabaseProxy.SQLServer.Migrations
-{
+namespace DatabaseProxy.SQLServer.Migrations; 
+/// <inheritdoc />
+public partial class RemoveRowVersion : Migration {
     /// <inheritdoc />
-    public partial class RemoveRowVersion : Migration
-    {
-        /// <inheritdoc />
-        protected override void Up(MigrationBuilder migrationBuilder)
-        {
+    protected override void Up(MigrationBuilder migrationBuilder) {
 
-        }
+    }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
+    /// <inheritdoc />
+    protected override void Down(MigrationBuilder migrationBuilder) {
 
-        }
     }
 }
