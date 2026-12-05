@@ -20,6 +20,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DatabaseProxy", "DatabasePr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Unit Tests", "Unit Tests\Unit Tests.csproj", "{CBAAFF94-19D9-CA27-EB09-AC83990DFBC8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DatabaseProxy.PostgresSQL", "DatabaseProxy.PostgresSQL\DatabaseProxy.PostgresSQL.csproj", "{D0CBFC12-8713-457B-9CE2-B8E9D020CE1B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DatabaseProxy.SQLServer", "DatabaseProxy.SQLServer\DatabaseProxy.SQLServer.csproj", "{E46C59ED-A973-47CF-A04D-F31625D63AA3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Proxy", "Proxy", "{33DDCE79-CBD3-4CDD-88E8-18E442CC0826}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -46,9 +52,22 @@ Global
 		{CBAAFF94-19D9-CA27-EB09-AC83990DFBC8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CBAAFF94-19D9-CA27-EB09-AC83990DFBC8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CBAAFF94-19D9-CA27-EB09-AC83990DFBC8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D0CBFC12-8713-457B-9CE2-B8E9D020CE1B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D0CBFC12-8713-457B-9CE2-B8E9D020CE1B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D0CBFC12-8713-457B-9CE2-B8E9D020CE1B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D0CBFC12-8713-457B-9CE2-B8E9D020CE1B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E46C59ED-A973-47CF-A04D-F31625D63AA3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E46C59ED-A973-47CF-A04D-F31625D63AA3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E46C59ED-A973-47CF-A04D-F31625D63AA3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E46C59ED-A973-47CF-A04D-F31625D63AA3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5FBB0C80-E310-CB96-56E1-AF38D8BA8F32} = {33DDCE79-CBD3-4CDD-88E8-18E442CC0826}
+		{D0CBFC12-8713-457B-9CE2-B8E9D020CE1B} = {33DDCE79-CBD3-4CDD-88E8-18E442CC0826}
+		{E46C59ED-A973-47CF-A04D-F31625D63AA3} = {33DDCE79-CBD3-4CDD-88E8-18E442CC0826}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {738304BA-DD37-4AC7-8B87-19482D4E3F51}

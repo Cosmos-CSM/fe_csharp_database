@@ -1,21 +1,29 @@
-﻿using CSharp_Database_Extension.Common.Enums;
+﻿using CSharp_Database_Extension.Common.Models;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace CSharp_Database_Extension.Abstractions.Interfaces;
+
+/// <summary>
+///     Represents a database model.
+/// </summary>
+/// <typeparam name="TDatabase">
+///     Type of database model.
+/// </typeparam>
+public interface IDatabase<TDatabase>
+    : IDatabase
+    where TDatabase : DbContext, IDatabase {
+
+    /// <summary>
+    ///     Database runtime options.
+    /// </summary>
+    DatabaseOptions<TDatabase> DatabaseOptions { get; }
+}
 
 /// <summary>
 ///     Represents a Database model.
 /// </summary>
 public interface IDatabase {
-
-    /// <summary>
-    ///     Database signature, used to be identified along ecosystems.
-    /// </summary>
-    string Signature { get; }
-
-    /// <summary>
-    ///    Database provider type.
-    /// </summary>
-    DatabaseProviders Provider { get; }
 
     /// <summary>
     ///     Validates database connection and configuration health.

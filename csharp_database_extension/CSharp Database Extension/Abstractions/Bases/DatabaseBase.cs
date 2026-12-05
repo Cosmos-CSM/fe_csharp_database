@@ -1,65 +1,65 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 
 using CSharp_Database_Extension.Abstractions.Interfaces;
+using CSharp_Database_Extension.Common;
 using CSharp_Database_Extension.Common.Enums;
 using CSharp_Database_Extension.Common.Errors;
 using CSharp_Database_Extension.Common.Models;
-using CSharp_Database_Extension.Common.Utils;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Entities.Validation.Models;
 
 using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace CSharp_Database_Extension;
 
-/// <summary>
-///     Represents a Database Model.
-/// </summary>
-/// <typeparam name="TDatabase">
-///     Type of the database model.
-/// </typeparam>
+/// <inheritdoc cref="IDatabase{TDatabase}"/>
 public abstract partial class DatabaseBase<TDatabase>
-    : DbContext, IDatabase
-    where TDatabase : DbContext {
-
-    /// <inheritdoc/>
-    public virtual string Signature { get; protected set; } = "";
-
-    /// <inheritdoc/>
-    public virtual DatabaseProviders Provider { get; protected set; } = DatabaseProviders.PostgreSQL;
+    : DbContext, IDatabase<TDatabase>
+    where TDatabase : DbContext, IDatabase {
 
     /// <summary>
-    ///     Database model options.
+    ///     Database utils dependency.
     /// </summary>
-    public DatabaseOptions<TDatabase> Options { get; init; }
+    readonly IDatabaseUtils _databaseUtils;
 
-    /// <summary>
-    ///     Creates a new instance.
-    /// </summary>
-    public DatabaseBase() {
-        Options = new DatabaseOptions<TDatabase>();
-        CompleteOptions();
-    }
+    /// <inheritdoc/>
+    public DatabaseOptions<TDatabase> DatabaseOptions { get; init; }
 
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
     /// <param name="databaseOptions">
-    ///     EF Database context options.
+    ///     EF Database context DatabaseOptions.
     /// </param>
-    public DatabaseBase(DatabaseOptions<TDatabase> databaseOptions)
+    /// <param name="databaseUtils">
+    ///     Database utils dependency.
+    /// </param>
+    public DatabaseBase(DatabaseOptions<TDatabase> databaseOptions, IDatabaseUtils databaseUtils)
         : base(databaseOptions.DbContextOptions ?? new()) {
-        Options = databaseOptions;
+        if (string.IsNullOrWhiteSpace(databaseOptions.Signature))
+            throw new SystemError(
+                    Constants.ErrorMessages.DbSignatureMantadory,
+                    data: new Dictionary<string, object?> {
+                        { nameof(Type), GetType().Name }
+                    }
+                );
 
+        _databaseUtils = databaseUtils;
+
+        DatabaseOptions = databaseOptions;
         CompleteOptions();
     }
 
     /// <inheritdoc/>
     public bool Validate(bool strict = true) {
-        bool logsOn = Options.EnableLogging;
+        bool logsOn = DatabaseOptions.EnableLogging;
 
         if (logsOn) {
             ConsoleUtils.Announce(
@@ -138,27 +138,53 @@ public abstract partial class DatabaseBase<TDatabase>
     }
 
     /// <inheritdoc/>
+    [SuppressMessage("Usage", "EF1001:Internal EF Core API usage.", Justification = "We use it as a contract bwtween each provider builder")]
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
-        string connectionString = Options.ConnectionOptions!.ConnectionString;
+        string connectionString = DatabaseOptions.ConnectionOptions!.GetConnectionString(DatabaseOptions.Provider);
+        Assembly? migrationsAsm = DatabaseOptions.Migrations;
 
-        switch (Options.Provider) {
+        if (DatabaseOptions.IsTesting) {
+            optionsBuilder
+                .EnableSensitiveDataLogging()
+                .LogTo(
+                    (string query) => {
+                        if(!query.Contains("20101"))
+                            return;
+
+                        string logDir = Path.Combine(
+                                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                                DatabaseOptions.Signature
+                            );
+                        Directory.CreateDirectory(logDir);
+                        string logFilePath = Path.Combine(
+                                logDir,
+                                $"{DateTime.Now:yyyy-MM-dd_HH-mm-ss.fff}.log"
+                            );
+
+                        using FileStream fileStream = new(logFilePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
+                        using StreamWriter writerStream = new(fileStream);
+
+                        writerStream.WriteLine(
+                                $"{query}"
+                            );
+                    }
+                );
+        }
+
+        switch (DatabaseOptions.Provider) {
             case DatabaseProviders.SQLServer:
                 optionsBuilder.UseSqlServer(
                         connectionString,
                         builder => {
-                            if (Options.Migrations is not null) {
-                                builder.MigrationsAssembly(Options.Migrations);
-                            }
+                            ResolveMigrationsAssembly(builder, migrationsAsm, DatabaseProviders.SQLServer);
                         }
                     );
                 break;
-            case DatabaseProviders.PostgreSQL:
+            case DatabaseProviders.PostgresSQL:
                 optionsBuilder.UseNpgsql(
                         connectionString,
                         builder => {
-                            if(Options.Migrations is not null) {
-                                builder.MigrationsAssembly(Options.Migrations);
-                            }
+                            ResolveMigrationsAssembly(builder, migrationsAsm, DatabaseProviders.PostgresSQL);
                         }
                     );
                 break;
@@ -167,9 +193,9 @@ public abstract partial class DatabaseBase<TDatabase>
         // We catch when the execution context is an Entity Framework design runtime.
         if (AppDomain.CurrentDomain.FriendlyName.Contains("ef")) {
 
+            //TODO: Replace when constants get created. REF: https://github.com/Cosmos-CSM/fe_csharp/issues/25
             string envValue = SystemUtils.GetVar("ASPNETCORE_ENVIRONMENT") ?? SystemUtils.GetVar("DOTNET_ENVIRONMENT") ?? "---";
-
-            if (Options.EnableLogging) {
+            if (DatabaseOptions.EnableLogging) {
                 ConsoleUtils.Warning(
                         $"Running EF Design Time Execution",
                         new Dictionary<string, object?> {
@@ -238,6 +264,55 @@ public abstract partial class DatabaseBase<TDatabase>
     protected virtual void DesignDatabase(ModelBuilder mBuilder) { }
 
     /// <summary>
+    ///     Resolves the migrations assembly reference to use for the database instance.
+    /// </summary>
+    /// <param name="optionsBuilder">
+    ///     Engine options builder.
+    /// </param>
+    /// <param name="assembly">
+    ///     Assembly reference.
+    /// </param>
+    /// <param name="provider">
+    ///     Provider to calculate fallback when no assembly given.
+    /// </param>
+    /// <typeparam name="TBuilder">
+    ///     Type of the engine options builder by provider.
+    /// </typeparam>
+    /// <typeparam name="TExtension">
+    ///     Type of the engine options builder extension by provider.
+    /// </typeparam>
+    void ResolveMigrationsAssembly<TBuilder, TExtension>(RelationalDbContextOptionsBuilder<TBuilder, TExtension> optionsBuilder, Assembly? assembly, DatabaseProviders provider)
+        where TBuilder : RelationalDbContextOptionsBuilder<TBuilder, TExtension>
+        where TExtension : RelationalOptionsExtension, new() {
+
+        if (assembly != null) {
+            optionsBuilder.MigrationsAssembly(assembly);
+            return;
+        }
+
+        Type dbType = GetType();
+        string fallbackAsmName = $"{dbType.Name}.{provider}";
+        Assembly fallbackAsm;
+
+        // Determinating if the fallback asm is enabled for usage at appplication asms.
+        try {
+            fallbackAsm = Assembly.Load(
+                    new AssemblyName(fallbackAsmName)
+                );
+        } catch (Exception x) {
+            throw new SystemError(
+                    $"Fallback database migrations assembly not located.",
+                    x,
+                    data: new Dictionary<string, object?> {
+                        { nameof(fallbackAsmName), fallbackAsmName }
+                    }
+                );
+        }
+
+        optionsBuilder.MigrationsAssembly(fallbackAsm);
+    }
+
+    /// <summary>
     ///     Validate database entity models.
     /// </summary>
     /// <param name="strict">
@@ -245,7 +320,7 @@ public abstract partial class DatabaseBase<TDatabase>
     /// </param>
     bool ValidateEntityModels(bool strict = true) {
 
-        bool logsOn = Options.EnableLogging;
+        bool logsOn = DatabaseOptions.EnableLogging;
         EntityBase[] defs = GetEntityModels();
 
         if (logsOn) {
@@ -287,21 +362,14 @@ public abstract partial class DatabaseBase<TDatabase>
     }
 
     /// <summary>
-    ///     Completes missing <see cref="Options"/> values that are auto-loaded
+    ///     Completes missing <see cref="DatabaseOptions"/> values that are auto-loaded
     ///     by system properties or values calculated at runtime.
     /// </summary>
     /// <remarks>
     ///     Important process, is required to be called in each constructor of this class.
     /// </remarks>
     void CompleteOptions() {
-        Options.Signature ??= Signature;
-
-        // When current options provider is the default one.
-        if (Options.Provider == DatabaseProviders.PostgreSQL) {
-            Options.Provider = Provider;
-        }
-
-        Options.ConnectionOptions ??= DatabaseUtils.GetConnectionOptions(Signature, Options.ForTesting);
+        DatabaseOptions.ConnectionOptions ??= _databaseUtils.GetConnection(DatabaseOptions);
     }
 
     /// <summary>
@@ -313,7 +381,7 @@ public abstract partial class DatabaseBase<TDatabase>
     /// <param name="entity">
     ///     Entity instance modeled.
     /// </param>
-    static void DesignEntityModelInterfaces(EntityTypeBuilder etBuilder, EntityBase entity) {
+    void DesignEntityModelInterfaces(EntityTypeBuilder etBuilder, EntityBase entity) {
         etBuilder.HasKey(nameof(IEntity.Id));
         etBuilder.Property<long>(nameof(IEntity.Id))
             .IsRequired();
@@ -332,10 +400,21 @@ public abstract partial class DatabaseBase<TDatabase>
         etBuilder
             .Property(descriptionProperty.Name);
 
-        etBuilder.Property(nameof(IEntity.Timestamp))
-            .HasColumnType("datetime2(7)")
-            .HasDefaultValueSql("GETUTCDATE()")
-            .IsRowVersion();
+        // Configuring dynamically [Timestamp] for each provider configuration.
+        switch (DatabaseOptions.Provider) {
+            case DatabaseProviders.SQLServer:
+                etBuilder.Property(nameof(IEntity.Timestamp))
+                    .HasColumnType("datetime2(7)")
+                    .HasDefaultValueSql("GETUTCDATE()")
+                    .IsRowVersion();
+                break;
+            case DatabaseProviders.PostgresSQL:
+                etBuilder.Property(nameof(IEntity.Timestamp))
+                   .HasColumnType("timestamp with time zone")
+                   .HasDefaultValueSql("CURRENT_TIMESTAMP")
+                   .IsRowVersion();
+                break;
+        }
     }
 }
 

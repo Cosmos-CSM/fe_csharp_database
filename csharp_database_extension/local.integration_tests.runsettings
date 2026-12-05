@@ -4,7 +4,8 @@
 		<TargetFrameworkVersion>net10.0</TargetFrameworkVersion>
 		<ResultsDirectory>TestResults</ResultsDirectory>
 		<EnvironmentVariables>
-			<Q_CSMDQ.Connection>C:\Users\Usuar\Desktop\db-extension.itests.json</Q_CSMDQ.Connection>
+			<Proxy.PGQL.Connection.Testing>C:\Users\Usuar\Desktop\pgql_dbproxy_connection.json</Proxy.PGQL.Connection.Testing>
+			<Proxy.SQLS.Connection.Testing>C:\Users\Usuar\Desktop\sqls_dbproxy_connection.json</Proxy.SQLS.Connection.Testing>
 		</EnvironmentVariables>
 	</RunConfiguration>
 </RunSettings>

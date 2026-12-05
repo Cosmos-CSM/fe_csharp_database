@@ -88,7 +88,7 @@ public class DepotError<TEntity>
             },
             {
                 DepotErrorEvents.CREATE_DISABLED,
-                $"{ Constants.Messages.DEFAULT_USER_ADVISE }"
+                $"DEF"
             }
         };
     }

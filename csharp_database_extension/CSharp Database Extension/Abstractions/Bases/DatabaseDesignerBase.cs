@@ -13,12 +13,12 @@ namespace CSharp_Database_Extension.Abstractions.Bases;
 /// <typeparam name="TDatabase">
 ///     Type of the <see cref="IDatabase"/> to build.
 /// </typeparam>
-public class DatabaseDesignerBase<TDatabase>
+public abstract class DatabaseDesignerBase<TDatabase>
     : IDesignTimeDbContextFactory<TDatabase>
-    where TDatabase : DbContext, IDatabase, new() {
+    where TDatabase : DbContext, IDatabase {
 
     /// <inheritdoc/>
-    public virtual TDatabase CreateDbContext(string[] args) {
+    public TDatabase CreateDbContext(string[] args) {
         ConsoleUtils.Warning(
             "Designing database using a design factory",
             new Dictionary<string, object?> {
@@ -27,6 +27,17 @@ public class DatabaseDesignerBase<TDatabase>
             }
         );
 
-        return new TDatabase();
+        return CreateDatabase(args);
     }
+
+    /// <summary>
+    ///     Creates the database instance.
+    /// </summary>
+    /// <param name="args">
+    ///     Execution arguments.
+    /// </param>
+    /// <returns>
+    ///     Database instance.
+    /// </returns>
+    public abstract TDatabase CreateDatabase(string[] args);
 }

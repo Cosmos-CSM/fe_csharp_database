@@ -1,7 +1,6 @@
 ﻿using CSharp_Database_Extension;
-using CSharp_Database_Extension.Common.Utils;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
-using CSharp_Database_Extension_Testing.Abstractions.Bases;
 using CSharp_Database_Extension_Testing.Disposing;
 using CSharp_Database_Extension_Testing.Disposing.Abstractions.Bases;
 using CSharp_Database_Extension_Testing.Disposing.Abstractions.Interfaces;
@@ -19,6 +18,11 @@ public class TestingStoreManager
     : IDisposable {
 
     /// <summary>
+    ///     Entity utils dependency.
+    /// </summary>
+    readonly IEntityUtils _entityUtils;
+
+    /// <summary>
     ///     Testing data disposer.
     /// </summary>
     readonly ITestingDisposer _disposer;
@@ -31,13 +35,18 @@ public class TestingStoreManager
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
+    /// <param name="entityUtils">
+    ///     Entity utils dependency.
+    /// </param>
     /// <param name="disposer">
     ///     Testing data disposition manager.
     /// </param>
     /// <param name="dbFactories">
     ///     Storing manager context factories..
     /// </param>
-    public TestingStoreManager(ITestingDisposer? disposer, params DatabaseFactory[] dbFactories) {
+    public TestingStoreManager(IEntityUtils entityUtils, ITestingDisposer? disposer, params DatabaseFactory[] dbFactories) {
+        _entityUtils = entityUtils;
+
         foreach (DatabaseFactory factory in dbFactories) {
             using DbContext dbContext = factory();
             Type dbType = dbContext.GetType();
@@ -71,9 +80,9 @@ public class TestingStoreManager
 
         DbContext db = GetDatabase(entity.Database);
 
-        entity = await DatabaseUtils.SanitizeEntity(db, entity);
+        entity = await _entityUtils.Sanitize(db, entity);
         db.Set<TEntity2>().Add(entity);
-        db.SaveChanges();
+        await db.SaveChangesAsync();
 
         _disposer.Push(entity);
 
@@ -100,7 +109,7 @@ public class TestingStoreManager
 
         foreach (TEntity2 entity in entities) {
             refs.Add(
-                    await DatabaseUtils.SanitizeEntity(db, entity)
+                    await _entityUtils.Sanitize(db, entity)
                 );
         }
 
@@ -124,7 +133,7 @@ public class TestingStoreManager
     /// <returns>
     ///     Stored <paramref name="entityFactory"/> built <typeparamref name="TEntity2"/>.
     /// </returns>
-    public async Task<TEntity2> Store<TEntity2>(EntityFactory<TEntity2> entityFactory)
+    public async Task<TEntity2> Store<TEntity2>(Func<string, Task<TEntity2>> entityFactory)
         where TEntity2 : class, IEntity {
 
         TEntity2 toStore = await RunEntityFactory(entityFactory);
@@ -148,7 +157,7 @@ public class TestingStoreManager
     /// <returns>
     ///     The stored and updated [Entities] stored.
     /// </returns>
-    public async Task<TEntity2[]> Store<TEntity2>(int quantity, EntityFactory<TEntity2> entityFactory)
+    public async Task<TEntity2[]> Store<TEntity2>(int quantity, Func<string, Task<TEntity2>> entityFactory)
         where TEntity2 : class, IEntity, new() {
 
         List<TEntity2> entities = [];
@@ -157,7 +166,7 @@ public class TestingStoreManager
         for (int i = 0; i < quantity; i++) {
 
             TEntity2 entity = await RunEntityFactory(entityFactory);
-            entity = await DatabaseUtils.SanitizeEntity(database, entity);
+            entity = await _entityUtils.Sanitize(database, entity);
             entities.Add(entity);
         }
 
@@ -169,7 +178,7 @@ public class TestingStoreManager
     }
 
     /// <summary>
-    ///     Internal runner for <see cref="EntityFactory{TEntity}"/> utilizations, automatically sends the [Entropy] parameter. 
+    ///     Internal runner for given <paramref name="factory"/>, automatically sends the [entropy] parameter. 
     /// </summary>
     /// <typeparam name="TEntity2">
     ///     Type of the [Entity] build by the <paramref name="factory"/>.
@@ -180,10 +189,10 @@ public class TestingStoreManager
     /// <returns>
     ///     The generated [Entity] object.
     /// </returns>
-    public static async Task<TEntity2> RunEntityFactory<TEntity2>(EntityFactory<TEntity2> factory)
+    public static async Task<TEntity2> RunEntityFactory<TEntity2>(Func<string, Task<TEntity2>> factory)
         where TEntity2 : class, IEntity {
 
-        return await factory(RandomUtils.String(16));
+        return await factory(RandomUtils.String(50));
     }
 
     /// <summary>

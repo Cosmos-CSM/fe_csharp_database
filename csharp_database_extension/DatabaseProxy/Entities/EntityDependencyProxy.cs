@@ -1,4 +1,6 @@
-﻿using CSharp_Database_Extension;
+﻿using System.Text.Json.Serialization;
+
+using CSharp_Database_Extension;
 using CSharp_Database_Extension.Common.Attributes;
 
 namespace DatabaseProxy.Entities;
@@ -10,6 +12,7 @@ namespace DatabaseProxy.Entities;
 public class EntityDependencyProxy
     : EntityBase {
 
+    [JsonIgnore]
     public override Type Database { get; init; } = typeof(DatabaseProxy);
 
     [EntityRelation]
