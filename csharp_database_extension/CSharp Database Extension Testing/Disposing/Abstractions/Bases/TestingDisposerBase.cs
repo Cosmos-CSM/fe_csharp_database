@@ -11,10 +11,10 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 namespace CSharp_Database_Extension_Testing.Disposing.Abstractions.Bases;
 
 /// <summary>
-///     Database context factory delegate.
+///     databaseQueue context factory delegate.
 /// </summary>
 /// <returns>
-///     Database context.
+///     databaseQueue context.
 /// </returns>
 public delegate DbContext DatabaseFactory();
 
@@ -37,7 +37,7 @@ public abstract class TestingDisposerBase
     ///     Creates a new instance.
     /// </summary>
     /// <param name="dbFactories">
-    ///     Database contexts used during testing data creation for disposition.
+    ///     databaseQueue contexts used during testing data creation for disposition.
     /// </param>
     public TestingDisposerBase(params DatabaseFactory[] dbFactories) {
         foreach (DatabaseFactory factory in dbFactories) {
@@ -76,15 +76,19 @@ public abstract class TestingDisposerBase
 
     /// <inheritdoc/>
     public void Dispose() {
-        foreach (KeyValuePair<Type, IEntity[]> Database in _queue) {
-            Type dbType = Database.Key;
+        foreach (KeyValuePair<Type, IEntity[]> databaseQueue in _queue) {
+            Type dbType = databaseQueue.Key;
             DatabaseFactory factory = _dbFactories[dbType];
 
             using DbContext database = factory();
-            IEnumerable<IEntity> committedEntities = Database.Value.Where(i => i.Id > 0).Reverse();
+            IEnumerable<IEntity> committedEntities = databaseQueue.Value.Where(i => i.Id > 0).Distinct().Reverse();
 
             foreach (IEntity committedEntity in committedEntities) {
-                EntityEntry entry = database.Entry(committedEntity);
+                object? resolvedEntity = database.Find(committedEntity.GetType(), committedEntity.Id);
+                if (resolvedEntity == null) 
+                    continue;
+
+                EntityEntry entry = database.Entry(resolvedEntity);
                 if (entry.GetDatabaseValues() is null) {
                     continue;
                 }
@@ -94,7 +98,11 @@ public abstract class TestingDisposerBase
                     if (typeof(IEnumerable<IEntity>).IsAssignableFrom(property.PropertyType)) {
                         if (property.GetValue(committedEntity) is IEnumerable<IEntity> collection) {
                             foreach (var item in collection) {
-                                EntityEntry subEntry = database.Entry(item);
+                                object? resolvedSubEntry = database.Find(committedEntity.GetType(), committedEntity.Id);
+                                if(resolvedSubEntry is null)
+                                    continue;
+
+                                EntityEntry subEntry = database.Entry(resolvedSubEntry);
                                 if (subEntry.GetDatabaseValues() is null) {
                                     continue;
                                 }
@@ -104,12 +112,10 @@ public abstract class TestingDisposerBase
                         }
                     }
                 }
-
-
-                entry.DetectChanges();
                 entry.State = EntityState.Deleted;
-                database.SaveChanges();
             }
+
+            database.SaveChanges(); 
         }
     }
 }

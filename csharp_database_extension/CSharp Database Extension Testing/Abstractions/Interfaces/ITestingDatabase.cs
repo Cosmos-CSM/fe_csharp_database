@@ -1,4 +1,7 @@
 ﻿namespace CSharp_Database_Extension_Testing.Abstractions.Interfaces;
+
+
+
 /// <summary>
 ///     Interface Quality for [MigrationDatabases].
 ///     
@@ -8,8 +11,4 @@
 ///     migration implementation.
 /// </summary>
 public interface ITestingDatabase {
-    /// <summary>
-    ///     Qualify if the [MigrationDatabases] can communicate at runtime.
-    /// </summary>
-    public void Communication();
 }

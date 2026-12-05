@@ -5,16 +5,16 @@ using System.Reflection;
 using CSharp_Database_Extension.Common.Attributes.Abstractions.Interfaces;
 using CSharp_Database_Extension.Common.Errors;
 using CSharp_Database_Extension.Common.Extensions;
-using CSharp_Database_Extension.Common.Utils;
+using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Models;
 using CSharp_Database_Extension.Depots.Models.Structs;
-using CSharp_Database_Extension.Entities.Abstractions.Interfaces;
 
 using CSharp_Extension.Common.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.IdentityModel.Tokens;
 
@@ -22,7 +22,7 @@ namespace CSharp_Database_Extension.Depots.Abstractions.Bases;
 
 /// <inheritdoc cref="IDepot{TEntity}"/>
 /// <typeparam name="TDatabase">
-///     Database context owner.
+///     db context owner.
 /// </typeparam>
 /// <typeparam name="TEntity">
 ///     Type of the depot entity handled.
@@ -31,6 +31,12 @@ public abstract class DepotBase<TDatabase, TEntity>
     : IDepot<TEntity>
     where TDatabase : DatabaseBase<TDatabase>
     where TEntity : class, IEntity, new() {
+
+
+    /// <summary>
+    ///     Entity utils dependency.
+    /// </summary>
+    protected readonly IEntityUtils _entityUtils;
 
     /// <summary>
     ///     System data disposition manager.
@@ -50,16 +56,21 @@ public abstract class DepotBase<TDatabase, TEntity>
     /// <summary>
     ///     Generates a new instance of a <see cref="DepotBase{TDatabase, TEntity}"/> base.
     /// </summary>
-    /// <param name="Database">
+    /// <param name="db">
     ///     The <typeparamref name="TDatabase"/> that stores and handles the transactions for this <typeparamref name="TEntity"/> concept.
     /// </param>
-    /// <param name="Disposer">
+    /// <param name="entityUtils">
+    ///     Entity utils dependency.
+    /// </param>
+    /// <param name="disposer">
     ///     Data disposition manager (commonly and recommended use for testing data disposition).
     /// </param>
-    public DepotBase(TDatabase Database, IDisposer<IEntity>? Disposer) {
-        _db = Database;
-        _disposer = Disposer;
-        _dbSet = Database.Set<TEntity>();
+    public DepotBase(TDatabase db, IEntityUtils entityUtils, IDisposer<IEntity>? disposer) {
+        _entityUtils = entityUtils;
+
+        _db = db;
+        _disposer = disposer;
+        _dbSet = db.Set<TEntity>();
     }
 
     /// <summary>
@@ -126,7 +137,7 @@ public abstract class DepotBase<TDatabase, TEntity>
         instEntity.Timestamp = DateTime.UtcNow;
         instEntity.EvaluateData();
 
-        instEntity = await DatabaseUtils.SanitizeEntity(_db, instEntity);
+        instEntity = await _entityUtils.Sanitize(_db, instEntity);
         await _dbSet.AddAsync(instEntity);
 
         _disposer?.Push(instEntity);

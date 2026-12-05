@@ -9,25 +9,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="coverlet.collector" Version="8.0.1">
+    <PackageReference Include="coverlet.collector" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\CSharp Database Extension Testing\CSharp Database Extension Testing.csproj" />
     <ProjectReference Include="..\CSharp Database Extension\CSharp Database Extension.csproj" />
+    <ProjectReference Include="..\DatabaseProxy.PostgresSQL\DatabaseProxy.PostgresSQL.csproj" />
+    <ProjectReference Include="..\DatabaseProxy.SQLServer\DatabaseProxy.SQLServer.csproj" />
     <ProjectReference Include="..\DatabaseProxy\DatabaseProxy.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Using Include="Xunit" />
   </ItemGroup>
 
 </Project>

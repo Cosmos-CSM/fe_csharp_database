@@ -11,7 +11,7 @@ public enum DatabaseProviders {
     SQLServer,
 
     /// <summary>
-    ///     Represents a PostgreSQL database provider.
+    ///     Represents a PostgresSQL database provider.
     /// </summary>
     PostgresSQL,
 }
