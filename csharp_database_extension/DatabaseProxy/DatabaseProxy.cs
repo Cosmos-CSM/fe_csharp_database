@@ -2,6 +2,8 @@
 using CSharp_Database_Extension.Common.Models;
 using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
+
 using DatabaseProxy.Entities;
 
 using Microsoft.EntityFrameworkCore;
@@ -14,9 +16,11 @@ namespace DatabaseProxy;
 public class DatabaseProxy
     : DatabaseBase<DatabaseProxy> {
 
+
     /// <inheritdoc/>
-    public DatabaseProxy(DatabaseOptions<DatabaseProxy> options, IDatabaseUtils databaseUtils)
-        : base(options, databaseUtils) {
+    public DatabaseProxy(DatabaseOptions<DatabaseProxy> options, IDatabaseUtils dbUtils, ISystemUtils systemUtils)
+        : base(options, dbUtils, systemUtils) {
+
     }
 
     /// <summary>

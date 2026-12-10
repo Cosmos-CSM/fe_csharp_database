@@ -10,6 +10,7 @@ using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Entities.Validation.Models;
 
 using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
@@ -25,9 +26,15 @@ public abstract partial class DatabaseBase<TDatabase>
     where TDatabase : DbContext, IDatabase {
 
     /// <summary>
+    ///     System utils dependency.
+    /// </summary>
+    readonly ISystemUtils _systemUtils;
+
+    /// <summary>
     ///     Database utils dependency.
     /// </summary>
     readonly IDatabaseUtils _databaseUtils;
+
 
     /// <inheritdoc/>
     public DatabaseOptions<TDatabase> DatabaseOptions { get; init; }
@@ -41,7 +48,10 @@ public abstract partial class DatabaseBase<TDatabase>
     /// <param name="databaseUtils">
     ///     Database utils dependency.
     /// </param>
-    public DatabaseBase(DatabaseOptions<TDatabase> databaseOptions, IDatabaseUtils databaseUtils)
+    /// <param name="systemUtils">
+    ///     System utils dependency.
+    /// </param>
+    public DatabaseBase(DatabaseOptions<TDatabase> databaseOptions, IDatabaseUtils databaseUtils, ISystemUtils systemUtils)
         : base(databaseOptions.DbContextOptions ?? new()) {
         if (string.IsNullOrWhiteSpace(databaseOptions.Signature))
             throw new SystemError(
@@ -51,6 +61,7 @@ public abstract partial class DatabaseBase<TDatabase>
                     }
                 );
 
+        _systemUtils = systemUtils;
         _databaseUtils = databaseUtils;
 
         DatabaseOptions = databaseOptions;
@@ -148,7 +159,7 @@ public abstract partial class DatabaseBase<TDatabase>
                 .EnableSensitiveDataLogging()
                 .LogTo(
                     (string query) => {
-                        if(!query.Contains("20101"))
+                        if (!query.Contains("20101"))
                             return;
 
                         string logDir = Path.Combine(
@@ -194,7 +205,7 @@ public abstract partial class DatabaseBase<TDatabase>
         if (AppDomain.CurrentDomain.FriendlyName.Contains("ef")) {
 
             //TODO: Replace when constants get created. REF: https://github.com/Cosmos-CSM/fe_csharp/issues/25
-            string envValue = SystemUtils.GetVar("ASPNETCORE_ENVIRONMENT") ?? SystemUtils.GetVar("DOTNET_ENVIRONMENT") ?? "---";
+            string envValue = _systemUtils.GetVar("ASPNETCORE_ENVIRONMENT") ?? _systemUtils.GetVar("DOTNET_ENVIRONMENT") ?? "---";
             if (DatabaseOptions.EnableLogging) {
                 ConsoleUtils.Warning(
                         $"Running EF Design Time Execution",

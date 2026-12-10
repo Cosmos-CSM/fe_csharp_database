@@ -1,5 +1,7 @@
 ﻿using CSharp_Database_Extension.Common.Utils;
 
+using CSharp_Extension.Common.Utils;
+
 using DatabaseProxy.Entities;
 
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +29,7 @@ public class DatabaseUtilsTests {
         Mock<EntityProxy> entityProxyMock = new();
 
         //Acting
-        EntityProxy output = await new EntityUtils(new DatabaseUtils()).Sanitize(databaseProxyMock.Object, entityProxyMock.Object);
+        EntityProxy output = await new EntityUtils(new DatabaseUtils(new SystemUtils())).Sanitize(databaseProxyMock.Object, entityProxyMock.Object);
 
         //Asserting
         Assert.NotNull(output);

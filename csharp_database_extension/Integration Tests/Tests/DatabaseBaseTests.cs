@@ -4,23 +4,29 @@ using CSharp_Database_Extension.Common.Utils;
 using CSharp_Database_Extension_Testing.Abstractions.Bases;
 using CSharp_Database_Extension_Testing.Models;
 
+using CSharp_Extension.Common.Utils;
+
 namespace Integration_Tests.Tests;
 
 public class DatabaseBaseTests
     : DatabaseIntegrationTestsBase<DatabaseProxy.DatabaseProxy> {
 
+    static new readonly SystemUtils _systemUtils = new();
+
+    static readonly DatabaseUtils _databaseUtils = new(_systemUtils);
+
     public DatabaseBaseTests()
-        : base(new DatabaseUtils()) {
+        : base(_databaseUtils, _systemUtils) {
     }
 
     protected override DatabaseTestingMetadata[] ComposeMetadata() {
         return [
                 new DatabaseTestingMetadata {
-                        Siganture = "Proxy.PGQL",
+                        Signature = "Proxy.PGQL",
                         Provider = DatabaseProviders.PostgresSQL,
                     },
                 new DatabaseTestingMetadata {
-                        Siganture = "Proxy.SQLS",
+                        Signature = "Proxy.SQLS",
                         Provider = DatabaseProviders.SQLServer,
                     }
             ];

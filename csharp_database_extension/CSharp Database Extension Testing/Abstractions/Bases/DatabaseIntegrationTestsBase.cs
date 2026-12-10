@@ -3,6 +3,8 @@ using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
 using CSharp_Database_Extension_Testing.Abstractions.Interfaces;
 
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
@@ -26,8 +28,11 @@ public abstract class DatabaseIntegrationTestsBase<TDatabase>
     /// <param name="dbUtils">
     ///     Database utils dependency.
     /// </param>
-    public DatabaseIntegrationTestsBase(IDatabaseUtils dbUtils)
-        : base(dbUtils) {
+    /// <param name="systemUtils">
+    ///     System utils dependency.
+    /// </param>
+    public DatabaseIntegrationTestsBase(IDatabaseUtils dbUtils, ISystemUtils systemUtils)
+        : base(dbUtils, systemUtils) {
     }
 
     /// <summary>
