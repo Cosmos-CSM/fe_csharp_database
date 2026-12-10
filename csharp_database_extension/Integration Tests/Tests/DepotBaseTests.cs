@@ -34,11 +34,11 @@ public class DepotBaseTests
     protected override DatabaseTestingMetadata[] ComposeMetadata() {
         return [
                 new DatabaseTestingMetadata {
-                        Siganture = "Proxy.PGQL",
+                        Signature = "Proxy.PGQL",
                         Provider = DatabaseProviders.PostgresSQL,
                     },
                 new DatabaseTestingMetadata {
-                        Siganture = "Proxy.SQLS",
+                        Signature = "Proxy.SQLS",
                         Provider = DatabaseProviders.SQLServer,
                     }
             ];

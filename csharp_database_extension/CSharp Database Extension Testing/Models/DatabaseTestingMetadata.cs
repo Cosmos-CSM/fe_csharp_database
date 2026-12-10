@@ -5,14 +5,14 @@ using CSharp_Database_Extension.Common.Enums;
 namespace CSharp_Database_Extension_Testing.Models;
 
 /// <summary>
-///     Represents a database testing metadata configurationm, for common testing execution.
+///     Represents a database testing metadata configuration, for common testing execution.
 /// </summary>
 public record DatabaseTestingMetadata {
 
     /// <summary>
-    ///     Database siganture.
+    ///     Database signature.
     /// </summary>
-    public required string Siganture { get; init; }
+    public required string Signature { get; init; }
 
     /// <summary>
     ///     Database provider.

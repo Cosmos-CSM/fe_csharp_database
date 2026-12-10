@@ -101,7 +101,7 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
                 new DatabaseOptions<TDatabase> {
                     IsTesting = true,
                     Provider = dbTestingData.Provider,
-                    Signature = dbTestingData.Siganture,
+                    Signature = dbTestingData.Signature,
                     Migrations = dbTestingData.Migrations,
                 },
                 _dbUtils
