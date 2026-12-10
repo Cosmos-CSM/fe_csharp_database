@@ -15,6 +15,8 @@ using CSharp_Database_Extension_Testing.Disposing.Abstractions.Interfaces;
 using CSharp_Database_Extension_Testing.Managers;
 using CSharp_Database_Extension_Testing.Models;
 
+using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Xunit;
@@ -77,8 +79,11 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     /// <param name="entityUtils">
     ///     Entity utils dependency.
     /// </param>
-    public DepotIntegrationTestsBase(IDatabaseUtils? dbUtils = null, IEntityUtils? entityUtils = null)
-        : base(dbUtils ?? new DatabaseUtils()) {
+    /// <param name="systemUtils">
+    ///     System utils dependency.
+    /// </param>
+    public DepotIntegrationTestsBase(IDatabaseUtils? dbUtils = null, IEntityUtils? entityUtils = null, ISystemUtils? systemUtils = null)
+        : base(dbUtils ?? new DatabaseUtils(systemUtils ?? new SystemUtils()), systemUtils ?? new SystemUtils()) {
 
         _entityUtils = entityUtils ?? new EntityUtils(_dbUtils);
 
