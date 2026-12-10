@@ -4,7 +4,7 @@ using CSharp_Database_Extension.Common.Models;
 using CSharp_Database_Extension.Common.Models.Abstractions.Interfaces;
 using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
-using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
@@ -16,9 +16,19 @@ public class DatabaseUtils
     : IDatabaseUtils {
 
     /// <summary>
+    ///     System utils dependency.
+    /// </summary>
+    readonly ISystemUtils _systemUtils;
+
+    /// <summary>
     ///     Creates a new instance.
     /// </summary>
-    public DatabaseUtils() { }
+    /// <param name="systemUtils">
+    ///     System utils dependency.
+    /// </param>
+    public DatabaseUtils(ISystemUtils systemUtils) {
+        _systemUtils = systemUtils;
+    }
 
     /// <inheritdoc/>
     public DatabaseConnection GetConnection(IDatabaseMetadata dbMetadata) {
@@ -41,7 +51,7 @@ public class DatabaseUtils
             if (!string.IsNullOrWhiteSpace(filePath))
                 break;
 
-            envVarValue = SystemUtils.GetVar(envVarName, envTargetSeq);
+            envVarValue = _systemUtils.GetVar(envVarName, envTargetSeq);
             if (!string.IsNullOrWhiteSpace(envVarValue)) {
                 filePath = envVarValue;
                 usedEnvTarget = envTargetSeq;
@@ -51,7 +61,7 @@ public class DatabaseUtils
 
         if (string.IsNullOrWhiteSpace(filePath)) {
             string appDir = AppContext.BaseDirectory;
-            string envPrefix = SystemUtils.GetEnv().ToString();
+            string envPrefix = _systemUtils.GetEnv().ToString();
 
             string fileName = string.Format(Constants.FileNames.DbScopedConnection, dbSignature, envPrefix);
             string[] appDirFiles = Directory.GetFiles(appDir);
@@ -99,7 +109,7 @@ public class DatabaseUtils
         string dbSignature = dbMetadata.Signature;
         string envVarName = string.Format(Constants.EnvironmentVariables.DbTestingConnection, dbSignature);
 
-        string connPath = SystemUtils.GetGlobalVar(envVarName)
+        string connPath = _systemUtils.GetVar(envVarName, out string? targetVarHost)
             ?? throw new SystemError(
                 Constants.ErrorMessages.TestingConnectionEnvVarNotFound,
                 data: new Dictionary<string, object?> {
@@ -114,7 +124,8 @@ public class DatabaseUtils
             ?? throw new SystemError(
                     Constants.ErrorMessages.TestingConnectionFileWrongFormat,
                     data: new Dictionary<string, object?> {
-                        { nameof(connPath), connPath }
+                        { nameof(connPath), connPath },
+                        { nameof(targetVarHost), targetVarHost },
                     }
                 );
 

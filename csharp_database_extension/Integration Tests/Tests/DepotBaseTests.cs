@@ -8,6 +8,9 @@ using CSharp_Database_Extension_Testing;
 using CSharp_Database_Extension_Testing.Abstractions.Bases;
 using CSharp_Database_Extension_Testing.Models;
 
+using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
+
 using DatabaseProxy;
 using DatabaseProxy.Entities;
 
@@ -23,7 +26,9 @@ namespace Integration_Tests.Tests;
 public class DepotBaseTests
     : DepotIntegrationTestsBase<EntityProxy, DepotProxy, DatabaseProxy.DatabaseProxy> {
 
-    static readonly new IDatabaseUtils _dbUtils = new DatabaseUtils();
+
+    static readonly ISystemUtils _systemUtils = new SystemUtils();
+    static readonly new IDatabaseUtils _dbUtils = new DatabaseUtils(_systemUtils);
 
     static readonly new IEntityUtils _entityUtils = new EntityUtils(_dbUtils);
 
@@ -100,7 +105,7 @@ public class DepotBaseTests
                                                     string.Empty,
                                                     new RelationUpdate[] {
                                                         new() {
-                                                            Entity = dependant,
+                                                            Entity = (CSharp_Database_Extension.IEntity)dependant,
                                                             Action = RelationUpdateAction.ADD
                                                         }
                                                     }

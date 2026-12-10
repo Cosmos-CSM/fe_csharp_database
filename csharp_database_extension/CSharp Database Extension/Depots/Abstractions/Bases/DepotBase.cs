@@ -14,9 +14,7 @@ using CSharp_Extension.Common.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.IdentityModel.Tokens;
 
 namespace CSharp_Database_Extension.Depots.Abstractions.Bases;
 
@@ -324,7 +322,7 @@ public abstract class DepotBase<TDatabase, TEntity>
         // Updating relations instructions (used for collection relation in source entity).
         // Here we consider "Source Entity" as the initial entity intended to be updated. 
         IDictionary<string, IDictionary<string, RelationUpdate[]>> relationsUpdates = updateInput.Relations;
-        if (!relationsUpdates.IsNullOrEmpty()) {
+        if (relationsUpdates.Count > 0) {
             foreach (KeyValuePair<string, IDictionary<string, RelationUpdate[]>> relationUpdates in relationsUpdates) {
                 string srcRelName = relationUpdates.Key;
                 IDictionary<string, RelationUpdate[]> srcRelUpdates = relationUpdates.Value;

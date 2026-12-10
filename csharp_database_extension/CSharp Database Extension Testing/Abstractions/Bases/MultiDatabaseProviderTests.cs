@@ -4,6 +4,7 @@ using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
 using CSharp_Database_Extension_Testing.Models;
 
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,11 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
     where TDatabase : DbContext, IDatabase {
 
     /// <summary>
+    ///     System utils dependency.
+    /// </summary>
+    protected readonly ISystemUtils _systemUtils;
+
+    /// <summary>
     ///     Database utils dependency.
     /// </summary>
     protected readonly IDatabaseUtils _dbUtils;
@@ -34,11 +40,18 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
+    /// <param name="dbUtils">
+    ///     Database utils dependency.
+    /// </param>
+    /// <param name="systemUtils">
+    ///     System utils dependency.
+    /// </param>
     /// <exception cref="SystemError">
     ///     Thrown if siganture is invalid.
     /// </exception>
-    public MultiDatabaseProviderTests(IDatabaseUtils dbUtils) {
+    public MultiDatabaseProviderTests(IDatabaseUtils dbUtils, ISystemUtils systemUtils) {
         _dbUtils = dbUtils;
+        _systemUtils = systemUtils;
         _testingMetadata = ComposeMetadata();
 
         // Validate that providers are unique.
@@ -104,7 +117,8 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
                     Signature = dbTestingData.Signature,
                     Migrations = dbTestingData.Migrations,
                 },
-                _dbUtils
+                _dbUtils,
+                _systemUtils
             )!;
     }
 }
