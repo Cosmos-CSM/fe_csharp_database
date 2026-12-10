@@ -27,7 +27,8 @@ public class DepotBaseTests
     : DepotIntegrationTestsBase<EntityProxy, DepotProxy, DatabaseProxy.DatabaseProxy> {
 
 
-    static readonly ISystemUtils _systemUtils = new SystemUtils();
+    static readonly new ISystemUtils _systemUtils = new SystemUtils();
+
     static readonly new IDatabaseUtils _dbUtils = new DatabaseUtils(_systemUtils);
 
     static readonly new IEntityUtils _entityUtils = new EntityUtils(_dbUtils);
