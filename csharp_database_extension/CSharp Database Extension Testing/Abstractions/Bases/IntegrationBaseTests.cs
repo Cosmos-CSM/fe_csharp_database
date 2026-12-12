@@ -1,10 +1,8 @@
 ﻿using CSharp_Database_Extension.Abstractions.Interfaces;
 using CSharp_Database_Extension.Common.Models;
-using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 
 using CSharp_Database_Extension_Testing.Models;
 
-using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Microsoft.EntityFrameworkCore;
@@ -19,18 +17,13 @@ namespace CSharp_Database_Extension_Testing.Abstractions.Bases;
 /// <typeparam name="TDatabase">
 ///     Type of the database handled.
 /// </typeparam>
-public abstract class MultiDatabaseProviderTests<TDatabase>
+public abstract class IntegrationBaseTests<TDatabase>
     where TDatabase : DbContext, IDatabase {
 
     /// <summary>
-    ///     System utils dependency.
+    ///     Database dependencies.
     /// </summary>
-    protected readonly ISystemUtils _systemUtils;
-
-    /// <summary>
-    ///     Database utils dependency.
-    /// </summary>
-    protected readonly IDatabaseUtils _dbUtils;
+    protected readonly DatabaseDeps _dbDependencies;
 
     /// <summary>
     ///     Database metadata testings configurations.
@@ -40,18 +33,12 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
-    /// <param name="dbUtils">
-    ///     Database utils dependency.
-    /// </param>
-    /// <param name="systemUtils">
-    ///     System utils dependency.
-    /// </param>
+    /// <param name="dbDependencies"></param>
     /// <exception cref="SystemError">
     ///     Thrown if siganture is invalid.
     /// </exception>
-    public MultiDatabaseProviderTests(IDatabaseUtils dbUtils, ISystemUtils systemUtils) {
-        _dbUtils = dbUtils;
-        _systemUtils = systemUtils;
+    public IntegrationBaseTests(DatabaseDeps dbDependencies) {
+        _dbDependencies = dbDependencies;
         _testingMetadata = ComposeMetadata();
 
         // Validate that providers are unique.
@@ -109,6 +96,7 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
     ///     Database instance.
     /// </returns>
     protected TDatabase CreateDatabase(DatabaseTestingMetadata dbTestingData) {
+
         return (TDatabase)Activator.CreateInstance(
                 typeof(TDatabase),
                 new DatabaseOptions<TDatabase> {
@@ -117,8 +105,7 @@ public abstract class MultiDatabaseProviderTests<TDatabase>
                     Signature = dbTestingData.Signature,
                     Migrations = dbTestingData.Migrations,
                 },
-                _dbUtils,
-                _systemUtils
+                _dbDependencies
             )!;
     }
 }

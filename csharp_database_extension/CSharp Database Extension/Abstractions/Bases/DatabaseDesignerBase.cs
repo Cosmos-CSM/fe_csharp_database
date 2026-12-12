@@ -1,6 +1,6 @@
 ﻿using CSharp_Database_Extension.Abstractions.Interfaces;
 
-using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -17,13 +17,28 @@ public abstract class DatabaseDesignerBase<TDatabase>
     : IDesignTimeDbContextFactory<TDatabase>
     where TDatabase : DbContext, IDatabase {
 
+    /// <summary>
+    ///     Console utilities.
+    /// </summary>
+    protected readonly IConsoleUtils _consoleUtils;
+
+    /// <summary>
+    ///     Creates a new instance.
+    /// </summary>
+    /// <param name="consoleUtils">
+    ///     Console utilities.
+    /// </param>
+    public DatabaseDesignerBase(IConsoleUtils consoleUtils) {
+        _consoleUtils = consoleUtils;
+    }
+
     /// <inheritdoc/>
-    public TDatabase CreateDbContext(string[] args) {
-        ConsoleUtils.Warning(
-            "Designing database using a design factory",
+    public virtual TDatabase CreateDbContext(string[] args) {
+        _consoleUtils.Warning(
+            "Designing database",
             new Dictionary<string, object?> {
-                { "DesignFactory", GetType().FullName },
-                { "Database", typeof(TDatabase).FullName  },
+                { "DesignFactory", GetType()?.FullName },
+                { "Database", typeof(TDatabase)?.FullName  },
             }
         );
 
