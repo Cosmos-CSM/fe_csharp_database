@@ -11,9 +11,14 @@ namespace CSharp_Database_Extension_Testing;
 static public class BaseDraftUtils {
 
     /// <summary>
+    ///     Randomization utilities.
+    /// </summary>
+    static readonly RandomUtils _randomUtils = new();
+
+    /// <summary>
     ///     Gets a new random 16 length string.
     /// </summary>
-    static string Rnd => RandomUtils.String(16);
+    static string Rnd => _randomUtils.String(16);
 
     /// <summary>
     ///     Drafts a <typeparamref name="TPartnerBridgeEntity"/> instance with random data.

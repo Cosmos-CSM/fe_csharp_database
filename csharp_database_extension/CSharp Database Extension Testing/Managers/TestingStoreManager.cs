@@ -5,7 +5,7 @@ using CSharp_Database_Extension_Testing.Disposing;
 using CSharp_Database_Extension_Testing.Disposing.Abstractions.Bases;
 using CSharp_Database_Extension_Testing.Disposing.Abstractions.Interfaces;
 
-using CSharp_Extension.Common.Utils;
+using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -18,9 +18,14 @@ public class TestingStoreManager
     : IDisposable {
 
     /// <summary>
-    ///     Entity utils dependency.
+    ///     Entity utilities.
     /// </summary>
     readonly IEntityUtils _entityUtils;
+
+    /// <summary>
+    ///     Randomization utilities.
+    /// </summary>
+    readonly IRandomUtils _randomUtils;
 
     /// <summary>
     ///     Testing data disposer.
@@ -38,14 +43,18 @@ public class TestingStoreManager
     /// <param name="entityUtils">
     ///     Entity utils dependency.
     /// </param>
+    /// <param name="randomUtils">
+    ///     Randomization utilities.
+    /// </param>
     /// <param name="disposer">
     ///     Testing data disposition manager.
     /// </param>
     /// <param name="dbFactories">
     ///     Storing manager context factories..
     /// </param>
-    public TestingStoreManager(IEntityUtils entityUtils, ITestingDisposer? disposer, params DatabaseFactory[] dbFactories) {
+    public TestingStoreManager(IEntityUtils entityUtils, IRandomUtils randomUtils, ITestingDisposer? disposer, params DatabaseFactory[] dbFactories) {
         _entityUtils = entityUtils;
+        _randomUtils = randomUtils;
 
         foreach (DatabaseFactory factory in dbFactories) {
             using DbContext dbContext = factory();
@@ -189,10 +198,10 @@ public class TestingStoreManager
     /// <returns>
     ///     The generated [Entity] object.
     /// </returns>
-    public static async Task<TEntity2> RunEntityFactory<TEntity2>(Func<string, Task<TEntity2>> factory)
+    public async Task<TEntity2> RunEntityFactory<TEntity2>(Func<string, Task<TEntity2>> factory)
         where TEntity2 : class, IEntity {
 
-        return await factory(RandomUtils.String(50));
+        return await factory(_randomUtils.String(50));
     }
 
     /// <summary>
