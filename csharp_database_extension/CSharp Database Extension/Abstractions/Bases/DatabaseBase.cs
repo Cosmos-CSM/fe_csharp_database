@@ -6,10 +6,8 @@ using CSharp_Database_Extension.Common;
 using CSharp_Database_Extension.Common.Enums;
 using CSharp_Database_Extension.Common.Errors;
 using CSharp_Database_Extension.Common.Models;
-using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Entities.Validation.Models;
 
-using CSharp_Extension.Common.Utils;
 using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
@@ -26,15 +24,9 @@ public abstract partial class DatabaseBase<TDatabase>
     where TDatabase : DbContext, IDatabase {
 
     /// <summary>
-    ///     System utils dependency.
+    ///     Database dependencies.
     /// </summary>
-    readonly ISystemUtils _systemUtils;
-
-    /// <summary>
-    ///     Database utils dependency.
-    /// </summary>
-    readonly IDatabaseUtils _databaseUtils;
-
+    protected readonly DatabaseDeps _dbDependencies;
 
     /// <inheritdoc/>
     public DatabaseOptions<TDatabase> DatabaseOptions { get; init; }
@@ -45,13 +37,10 @@ public abstract partial class DatabaseBase<TDatabase>
     /// <param name="databaseOptions">
     ///     EF Database context DatabaseOptions.
     /// </param>
-    /// <param name="databaseUtils">
-    ///     Database utils dependency.
+    /// <param name="dbDependencies">
+    ///     Database dependencies.
     /// </param>
-    /// <param name="systemUtils">
-    ///     System utils dependency.
-    /// </param>
-    public DatabaseBase(DatabaseOptions<TDatabase> databaseOptions, IDatabaseUtils databaseUtils, ISystemUtils systemUtils)
+    public DatabaseBase(DatabaseOptions<TDatabase> databaseOptions, DatabaseDeps dbDependencies)
         : base(databaseOptions.DbContextOptions ?? new()) {
         if (string.IsNullOrWhiteSpace(databaseOptions.Signature))
             throw new SystemError(
@@ -61,19 +50,18 @@ public abstract partial class DatabaseBase<TDatabase>
                     }
                 );
 
-        _systemUtils = systemUtils;
-        _databaseUtils = databaseUtils;
-
+        _dbDependencies = dbDependencies;
         DatabaseOptions = databaseOptions;
         CompleteOptions();
     }
 
     /// <inheritdoc/>
     public bool Validate(bool strict = true) {
+        IConsoleUtils consoleUtils = _dbDependencies.ConsoleUtils;
         bool logsOn = DatabaseOptions.EnableLogging;
 
         if (logsOn) {
-            ConsoleUtils.Announce(
+            consoleUtils.Announce(
                     $"Setting up ORM",
                     new() {
                         { "Database", GetType()?.Namespace ?? "---" },
@@ -84,7 +72,7 @@ public abstract partial class DatabaseBase<TDatabase>
 
         if (Database.CanConnect()) {
             if (logsOn)
-                ConsoleUtils.Success($"[{GetType().FullName}] ORM Set");
+                consoleUtils.Success($"[{GetType().FullName}] ORM Set");
 
             IEnumerable<string> pendingMigrations = Database.GetPendingMigrations();
             if (pendingMigrations.Any()) {
@@ -158,7 +146,7 @@ public abstract partial class DatabaseBase<TDatabase>
             optionsBuilder
                 .EnableSensitiveDataLogging()
                 .LogTo(
-                    (string query) => {
+                    query => {
                         if (!query.Contains("20101"))
                             return;
 
@@ -205,9 +193,12 @@ public abstract partial class DatabaseBase<TDatabase>
         if (AppDomain.CurrentDomain.FriendlyName.Contains("ef")) {
 
             //TODO: Replace when constants get created. REF: https://github.com/Cosmos-CSM/fe_csharp/issues/25
-            string envValue = _systemUtils.GetVar("ASPNETCORE_ENVIRONMENT") ?? _systemUtils.GetVar("DOTNET_ENVIRONMENT") ?? "---";
+            ISystemUtils systemUtils = _dbDependencies.SystemUtils;
+            IConsoleUtils consoleUtils = _dbDependencies.ConsoleUtils;
+
+            string envValue = systemUtils.GetVar("ASPNETCORE_ENVIRONMENT") ?? systemUtils.GetVar("DOTNET_ENVIRONMENT") ?? "---";
             if (DatabaseOptions.EnableLogging) {
-                ConsoleUtils.Warning(
+                consoleUtils.Warning(
                         $"Running EF Design Time Execution",
                         new Dictionary<string, object?> {
                             { "Environment", envValue },
@@ -330,12 +321,13 @@ public abstract partial class DatabaseBase<TDatabase>
     ///     Whether the engines should be stopped on invalid entities.
     /// </param>
     bool ValidateEntityModels(bool strict = true) {
+        IConsoleUtils consoleUtils = _dbDependencies.ConsoleUtils;
 
         bool logsOn = DatabaseOptions.EnableLogging;
         EntityBase[] defs = GetEntityModels();
 
         if (logsOn) {
-            ConsoleUtils.Announce(
+            consoleUtils.Announce(
                 $"[{GetType().Name}] Validatig Entity Models...",
                 new() {
                     { "Count", defs.Length }
@@ -347,7 +339,7 @@ public abstract partial class DatabaseBase<TDatabase>
         foreach (EntityBase entity in defs) {
             EntityEvaluationFailure[] modelFailures = entity.EvaluateModel();
             if (modelFailures.Length > 0 && logsOn) {
-                ConsoleUtils.Warning(
+                consoleUtils.Warning(
                     "Wrong [Entity Model] definition",
                     new() {
                         { "Entity Model", entity.GetType().Name },
@@ -367,7 +359,7 @@ public abstract partial class DatabaseBase<TDatabase>
         }
 
         if (logsOn)
-            ConsoleUtils.Success($"[{GetType().Name}] Set validation succeeded");
+            consoleUtils.Success($"[{GetType().Name}] Set validation succeeded");
 
         return true;
     }
@@ -380,7 +372,7 @@ public abstract partial class DatabaseBase<TDatabase>
     ///     Important process, is required to be called in each constructor of this class.
     /// </remarks>
     void CompleteOptions() {
-        DatabaseOptions.ConnectionOptions ??= _databaseUtils.GetConnection(DatabaseOptions);
+        DatabaseOptions.ConnectionOptions ??= _dbDependencies.DatabaseUtils.GetConnection(DatabaseOptions);
     }
 
     /// <summary>
