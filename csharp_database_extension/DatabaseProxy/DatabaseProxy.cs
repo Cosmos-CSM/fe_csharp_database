@@ -1,8 +1,5 @@
 ﻿using CSharp_Database_Extension;
 using CSharp_Database_Extension.Common.Models;
-using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
-
-using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 
 using DatabaseProxy.Entities;
 
@@ -18,8 +15,8 @@ public class DatabaseProxy
 
 
     /// <inheritdoc/>
-    public DatabaseProxy(DatabaseOptions<DatabaseProxy> options, IDatabaseUtils dbUtils, ISystemUtils systemUtils)
-        : base(options, dbUtils, systemUtils) {
+    public DatabaseProxy(DatabaseOptions<DatabaseProxy> options, DatabaseDeps dbDeps)
+        : base(options, dbDeps) {
 
     }
 

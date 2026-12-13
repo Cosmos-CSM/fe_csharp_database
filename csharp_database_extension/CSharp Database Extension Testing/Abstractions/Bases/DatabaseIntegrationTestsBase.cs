@@ -1,9 +1,7 @@
 ﻿using CSharp_Database_Extension;
-using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
+using CSharp_Database_Extension.Common.Models;
 
 using CSharp_Database_Extension_Testing.Abstractions.Interfaces;
-
-using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -19,20 +17,17 @@ namespace CSharp_Database_Extension_Testing.Abstractions.Bases;
 ///     Database context type to be tested.
 /// </typeparam>
 public abstract class DatabaseIntegrationTestsBase<TDatabase>
-    : MultiDatabaseProviderTests<TDatabase>, ITestingDatabase
+    : IntegrationBaseTests<TDatabase>, ITestingDatabase
     where TDatabase : DatabaseBase<TDatabase> {
 
     /// <summary>
     ///     Creates a new instance.
     /// </summary>
-    /// <param name="dbUtils">
-    ///     Database utils dependency.
+    /// <param name="dbDeps">
+    ///     Database dependencies.
     /// </param>
-    /// <param name="systemUtils">
-    ///     System utils dependency.
-    /// </param>
-    public DatabaseIntegrationTestsBase(IDatabaseUtils dbUtils, ISystemUtils systemUtils)
-        : base(dbUtils, systemUtils) {
+    public DatabaseIntegrationTestsBase(DatabaseDeps dbDeps)
+        : base(dbDeps) {
     }
 
     /// <summary>

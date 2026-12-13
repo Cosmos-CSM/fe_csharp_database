@@ -11,11 +11,22 @@ namespace DatabaseProxy.PostgresSQL;
 
 public class DatabaseProxy_Designer_PostgresSQL
     : DatabaseDesignerBase<DatabaseProxy> {
+    public DatabaseProxy_Designer_PostgresSQL()
+        : base(
+                new ConsoleUtils()
+            ) {
+    }
 
     public override DatabaseProxy CreateDatabase(string[] args) {
 
         ISystemUtils systemUtils = new SystemUtils();
         IDatabaseUtils dbUtils = new DatabaseUtils(systemUtils);
+
+        DatabaseDeps dbDeps = new() {
+            DatabaseUtils = dbUtils,
+            SystemUtils = systemUtils,
+            ConsoleUtils = _consoleUtils,
+        };
 
         return new DatabaseProxy(
                 new DatabaseOptions<DatabaseProxy> {
@@ -23,8 +34,7 @@ public class DatabaseProxy_Designer_PostgresSQL
                     Provider = DatabaseProviders.PostgresSQL,
                     Migrations = GetType().Assembly
                 },
-                dbUtils,
-                systemUtils
+                dbDeps
             );
     }
 }

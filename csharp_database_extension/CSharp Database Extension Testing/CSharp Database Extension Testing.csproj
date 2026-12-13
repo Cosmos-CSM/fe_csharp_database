@@ -2,15 +2,16 @@
 
     <PropertyGroup>
 		<Version>$(GitVersion)</Version>
+		<PackageIcon>icon.png</PackageIcon>
 		<PackageId>CSharp.Database.Extension.Testing</PackageId>
         <RootNamespace>CSharp_Database_Extension_Testing</RootNamespace>
 		<RepositoryUrl>https://github.com/Cosmos-CSM/fe_csharp_database</RepositoryUrl>
+		<PackageDescription>A framework extension package for CSM extended utilities related with database testing, provide tools to properly and easily test organization database implementations and base expectations.</PackageDescription>
 
         <TargetFramework>net11.0</TargetFramework>
 		
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<PackageDescription>A framework extension package for CSM extended utilities related with database testing, provide tools to properly and easily test organization database implementations and base expectations.</PackageDescription>
 		
 		<Authors>Renato Urrea</Authors>
 		<Company>Cosmos (CSM)</Company>
@@ -28,6 +29,10 @@
 
 	<ItemGroup>
 	  <ProjectReference Include="..\CSharp Database Extension\CSharp Database Extension.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="icon.png" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 </Project>

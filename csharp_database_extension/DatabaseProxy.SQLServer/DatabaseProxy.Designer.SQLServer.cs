@@ -12,7 +12,10 @@ namespace DatabaseProxy.SQLServer;
 public class DatabaseProxy_Designer_SQLServer
     : DatabaseDesignerBase<DatabaseProxy> {
 
-    public DatabaseProxy_Designer_SQLServer() {
+    public DatabaseProxy_Designer_SQLServer()
+        : base(
+                new ConsoleUtils()
+            ) {
 
     }
 
@@ -21,14 +24,19 @@ public class DatabaseProxy_Designer_SQLServer
         ISystemUtils systemUtils = new SystemUtils();
         IDatabaseUtils dbUtils = new DatabaseUtils(systemUtils);
 
+        DatabaseDeps dbDeps = new() {
+            DatabaseUtils = dbUtils,
+            SystemUtils = systemUtils,
+            ConsoleUtils = _consoleUtils,
+        };
+
         return new DatabaseProxy(
                 new DatabaseOptions<DatabaseProxy> {
                     Signature = "Proxy.SQLS",
                     Provider = DatabaseProviders.SQLServer,
                     Migrations = GetType().Assembly
                 },
-                dbUtils,
-                systemUtils
+                dbDeps
             );
     }
 }

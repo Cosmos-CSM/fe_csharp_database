@@ -2,15 +2,16 @@
 
     <PropertyGroup>
 		<Version>$(GitVersion)</Version>
+		<PackageIcon>icon.png</PackageIcon>
 	    <PackageId>CSharp.Database.Extension</PackageId>
         <RootNamespace>CSharp_Database_Extension</RootNamespace>
 		<RepositoryUrl>https://github.com/Cosmos-CSM/fe_csharp_database</RepositoryUrl>
+		<PackageDescription>A framework extension package for CSM extended utilities related with database management, provide tools to configure easily database models and standard through organization creations.</PackageDescription>
 
 		<TargetFrameworks>net11.0</TargetFrameworks>
 		
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<PackageDescription>A framework extension package for CSM extended utilities related with database management, provide tools to configure easily database models and standard through organization creations.</PackageDescription>
 		
 		<Authors>Renato Urrea</Authors>
 		<Company>Cosmos (CSM)</Company>
@@ -21,11 +22,15 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="CSharp.Extension" Version="1.3.0" />
+		<PackageReference Include="CSharp.Extension" Version="2.0.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
 		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
 		<PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Include="icon.png" Pack="true" PackagePath="\" />
+	</ItemGroup>
+	
 </Project>

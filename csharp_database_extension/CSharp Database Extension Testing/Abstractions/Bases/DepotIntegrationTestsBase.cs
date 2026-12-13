@@ -3,8 +3,6 @@ using System.Reflection;
 
 using CSharp_Database_Extension;
 using CSharp_Database_Extension.Common.Errors;
-using CSharp_Database_Extension.Common.Utils;
-using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Models;
 using CSharp_Database_Extension.Depots.ViewFilters;
@@ -15,8 +13,6 @@ using CSharp_Database_Extension_Testing.Disposing.Abstractions.Interfaces;
 using CSharp_Database_Extension_Testing.Managers;
 using CSharp_Database_Extension_Testing.Models;
 
-using CSharp_Extension.Common.Utils;
-using CSharp_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Extension.Errors;
 
 using Xunit;
@@ -37,7 +33,7 @@ namespace CSharp_Database_Extension_Testing.Abstractions.Bases;
 ///     Type of the <see cref="CSharp_Database_Extension.Abstractions.Interfaces.IDatabase"/> handling the <typeparamref name="TDepot"/>.
 /// </typeparam>
 public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
-    : MultiDatabaseProviderTests<TDatabase>
+    : IntegrationBaseTests<TDatabase>
     where TEntity : class, IEntity, new()
     where TDepot : IDepot<TEntity>
     where TDatabase : DatabaseBase<TDatabase> {
@@ -48,9 +44,9 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     protected readonly PropertyInfo _evaluableProperty;
 
     /// <summary>
-    ///     Entity utils dependency.
+    ///     Test dependencies.
     /// </summary>
-    protected readonly IEntityUtils _entityUtils;
+    protected readonly DepotIntegrationTestsDeps _testsDeps;
 
     // --> Runtime dependencies 
 
@@ -73,19 +69,12 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     /// <summary>
     ///     Generates a new behavior base for <see cref="DepotIntegrationTestsBase{TMigrationSet, TMigrationDepot, TMigrationDatabases}"/>.
     /// </summary>
-    /// <param name="dbUtils">
-    ///     Database utils dependency.
+    /// <param name="testsDeps">
+    ///     Tests dependencies.
     /// </param>
-    /// <param name="entityUtils">
-    ///     Entity utils dependency.
-    /// </param>
-    /// <param name="systemUtils">
-    ///     System utils dependency.
-    /// </param>
-    public DepotIntegrationTestsBase(IDatabaseUtils? dbUtils = null, IEntityUtils? entityUtils = null, ISystemUtils? systemUtils = null)
-        : base(dbUtils ?? new DatabaseUtils(systemUtils ?? new SystemUtils()), systemUtils ?? new SystemUtils()) {
-
-        _entityUtils = entityUtils ?? new EntityUtils(_dbUtils);
+    public DepotIntegrationTestsBase(DepotIntegrationTestsDeps testsDeps)
+        : base(testsDeps.DatabaseDeps) {
+        _testsDeps = testsDeps;
 
         PropertyInfo[] entityProperties = typeof(TEntity).GetProperties();
         PropertyInfo? orderableTmp = null;
@@ -878,10 +867,10 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
                         ];
 
                     ITestingDisposer testingDisposer = new TestingDisposer(dbFactories);
-                    StoreManager = new TestingStoreManager(_entityUtils, testingDisposer, dbFactories);
+                    StoreManager = new TestingStoreManager(_testsDeps.EntityUtils, _testsDeps.RandomUtils, testingDisposer, dbFactories);
 
                     TDatabase db = CreateDatabase(testingData);
-                    TDepot depot = (TDepot)Activator.CreateInstance(typeof(TDepot), db, _entityUtils, testingDisposer)!;
+                    TDepot depot = (TDepot)Activator.CreateInstance(typeof(TDepot), db, _testsDeps.EntityUtils, testingDisposer)!;
 
                     testExecution(depot, db, testingData, testingDisposer);
 
@@ -959,10 +948,10 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
                         ];
 
                     ITestingDisposer testingDisposer = new TestingDisposer(dbFactories);
-                    StoreManager = new TestingStoreManager(_entityUtils, testingDisposer, dbFactories);
+                    StoreManager = new TestingStoreManager(_testsDeps.EntityUtils, _testsDeps.RandomUtils, testingDisposer, dbFactories);
 
                     TDatabase db = CreateDatabase(testingData);
-                    TDepot depot = (TDepot)Activator.CreateInstance(typeof(TDepot), db, _entityUtils, testingDisposer)!;
+                    TDepot depot = (TDepot)Activator.CreateInstance(typeof(TDepot), db, _testsDeps.EntityUtils, testingDisposer)!;
 
                     await testExecution(depot, db, testingData, testingDisposer);
 
@@ -989,7 +978,7 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     ///     Sample instance.
     /// </returns>
     protected async Task<TEntity> Sampling(bool store = true) {
-        TEntity sample = await TestingStoreManager.RunEntityFactory(EntityFactory);
+        TEntity sample = await SafeStoreManager.RunEntityFactory(EntityFactory);
 
         if (!store)
             return sample;
@@ -1011,7 +1000,7 @@ public abstract class DepotIntegrationTestsBase<TEntity, TDepot, TDatabase>
     /// </returns>
     protected async Task<TEntity2> Sampling<TEntity2>(Func<string, Task<TEntity2>> entityFactory, bool store = true)
         where TEntity2 : class, IEntity {
-        TEntity2 sample = await TestingStoreManager.RunEntityFactory(entityFactory);
+        TEntity2 sample = await SafeStoreManager.RunEntityFactory(entityFactory);
 
         if (!store)
             return sample;

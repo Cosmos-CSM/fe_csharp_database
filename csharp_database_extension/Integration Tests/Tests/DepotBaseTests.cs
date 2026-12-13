@@ -1,4 +1,5 @@
 ﻿using CSharp_Database_Extension.Common.Enums;
+using CSharp_Database_Extension.Common.Models;
 using CSharp_Database_Extension.Common.Utils;
 using CSharp_Database_Extension.Common.Utils.Abstractions.Interfaces;
 using CSharp_Database_Extension.Depots.Models;
@@ -26,15 +27,24 @@ namespace Integration_Tests.Tests;
 public class DepotBaseTests
     : DepotIntegrationTestsBase<EntityProxy, DepotProxy, DatabaseProxy.DatabaseProxy> {
 
+    static readonly ISystemUtils _systemUtils = new SystemUtils();
 
-    static readonly new ISystemUtils _systemUtils = new SystemUtils();
+    static readonly IDatabaseUtils _dbUtils = new DatabaseUtils(_systemUtils);
 
-    static readonly new IDatabaseUtils _dbUtils = new DatabaseUtils(_systemUtils);
-
-    static readonly new IEntityUtils _entityUtils = new EntityUtils(_dbUtils);
+    static readonly IEntityUtils _entityUtils = new EntityUtils(_dbUtils);
 
     public DepotBaseTests()
-        : base(_dbUtils, _entityUtils) {
+        : base(
+                new DepotIntegrationTestsDeps {
+                    EntityUtils = _entityUtils,
+                    RandomUtils = new RandomUtils(),
+                    DatabaseDeps = new DatabaseDeps {
+                        ConsoleUtils = new ConsoleUtils(),
+                        DatabaseUtils = _dbUtils,
+                        SystemUtils = _systemUtils
+                    }
+                }
+            ) {
     }
 
     protected override DatabaseTestingMetadata[] ComposeMetadata() {
